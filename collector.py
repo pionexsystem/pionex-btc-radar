@@ -14,6 +14,7 @@ import os
 import sys
 import time
 from datetime import datetime, timezone
+from functools import wraps
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -71,6 +72,52 @@ class CollectorError(RuntimeError):
         }
 
 
+def schema_guard(stage):
+    """Treat malformed provider input as a source failure, not a process crash."""
+    def decorate(fn):
+        @wraps(fn)
+        def guarded(*args, **kwargs):
+            try:
+                return fn(*args, **kwargs)
+            except (AttributeError, IndexError, KeyError, TypeError, ValueError, OverflowError) as exc:
+                raise CollectorError(type(exc).__name__, "SCHEMA_OR_PARSE", stage) from exc
+        return guarded
+    return decorate
+
+
+def int_field(value):
+    # JSON integers and integer strings only; avoid truncating floats or booleans.
+    if isinstance(value, bool) or not isinstance(value, (int, str)):
+        raise ValueError("Non-integer field")
+    return int(value)
+
+
+def decimal_field(value):
+    if isinstance(value, bool):
+        raise ValueError("Boolean numeric field")
+    return float(value)
+
+
+def validate_ticker(ticker, now_ms):
+    prices = [ticker[key] for key in ("price", "open_24h", "low_24h", "high_24h")]
+    volumes = [ticker[key] for key in ("base_volume_24h", "quote_volume_24h")]
+    if (not all(math.isfinite(x) and x > 0 for x in prices)
+        or not all(math.isfinite(x) and x >= 0 for x in volumes)
+        or not ticker["low_24h"] <= min(ticker["price"], ticker["open_24h"])
+        <= max(ticker["price"], ticker["open_24h"]) <= ticker["high_24h"]
+        or ticker["change_24h_pct"] is None or not math.isfinite(ticker["change_24h_pct"])
+        or (ticker["trade_count_24h"] is not None and ticker["trade_count_24h"] < 0)
+        or not ticker["source_time_ms"] or ticker["source_time_ms"] < 0):
+        raise CollectorError("Invalid ticker fields", "SCHEMA_OR_PARSE", "VALIDATE_TICKER")
+    # A ticker older than the most recent required 4H close cannot belong
+    # to this run's coherent data cut. This is not a new minute-level TTL.
+    expected_close = now_ms // 14_400_000 * 14_400_000 - 1
+    if ticker["source_time_ms"] < expected_close:
+        raise CollectorError("Ticker predates latest required 4H close", "STALE_DATA",
+                             "VALIDATE_TICKER")
+
+
+
 def get_json(url: str, params: dict[str, Any] | None = None) -> tuple[Any, dict[str, Any]]:
     attempts = []
     for n in range(1, 3):
@@ -125,15 +172,30 @@ def sha256(value: Any) -> str:
     return hashlib.sha256(blob).hexdigest()
 
 
+@schema_guard("VALIDATE_CANDLES")
 def validate_candles(df: pd.DataFrame, interval_ms: int, label: str, now_ms: int) -> pd.DataFrame:
     required = ["open_time", "close_time", "open", "high", "low", "close", "volume"]
     if any(column not in df.columns for column in required):
         raise CollectorError("Missing OHLCV field", "SCHEMA_OR_PARSE", f"VALIDATE_{label}")
     df = df[required + (["quote_volume"] if "quote_volume" in df.columns else [])].copy()
-    for column in ["open", "high", "low", "close", "volume"]:
-        df[column] = pd.to_numeric(df[column], errors="raise")
-    df["open_time"] = pd.to_numeric(df["open_time"], errors="raise").astype("int64")
-    df["close_time"] = pd.to_numeric(df["close_time"], errors="raise").astype("int64")
+    prices = ["open", "high", "low", "close"]
+    numeric = prices + ["volume"]
+    for column in numeric + (["quote_volume"] if "quote_volume" in df else []):
+        # Pionex does not always return quote volume. Keep its original raw
+        # representation; it is not used by the method.
+        values = df[column].dropna() if column == "quote_volume" else df[column]
+        if values.map(lambda value: isinstance(value, bool)).any():
+            raise CollectorError("Boolean OHLCV value", "SCHEMA_OR_PARSE", f"VALIDATE_{label}")
+        parsed = pd.to_numeric(values, errors="raise")
+        if not parsed.map(math.isfinite).all():
+            raise CollectorError("Non-finite OHLCV value", "SCHEMA_OR_PARSE", f"VALIDATE_{label}")
+        if (parsed < 0).any() or (column in prices and (parsed == 0).any()):
+            raise CollectorError("Invalid OHLCV value", "SCHEMA_OR_PARSE", f"VALIDATE_{label}")
+        if column != "quote_volume":
+            df[column] = parsed
+    if ((df["open_time"] <= 0) | (df["open_time"] % interval_ms != 0)
+        | (df["close_time"] - df["open_time"] != interval_ms - 1)).any():
+        raise CollectorError("Invalid OHLCV time interval", "SCHEMA_OR_PARSE", f"VALIDATE_{label}")
     df = df[df["close_time"] <= now_ms].drop_duplicates("open_time", keep="last")
     df = df.sort_values("open_time").reset_index(drop=True)
     if len(df) < MIN_CANDLES:
@@ -147,9 +209,15 @@ def validate_candles(df: pd.DataFrame, interval_ms: int, label: str, now_ms: int
         raise CollectorError("Candle gaps/order mismatch", "CANDLE_GAP_OR_ORDER", f"VALIDATE_{label}", bad)
     if ((df["high"] < df[["open", "close"]].max(axis=1)) | (df["low"] > df[["open", "close"]].min(axis=1))).any():
         raise CollectorError("Invalid OHLC relationship", "SCHEMA_OR_PARSE", f"VALIDATE_{label}")
+    expected_close = (now_ms // interval_ms) * interval_ms - 1
+    if int(df["close_time"].iloc[-1]) != expected_close:
+        raise CollectorError("Latest closed candle missing", "STALE_DATA", f"VALIDATE_{label}",
+                             {"expected_close_ms": expected_close,
+                              "actual_close_ms": int(df["close_time"].iloc[-1])})
     return df
 
 
+@schema_guard("PIONEX_RESPONSE")
 def fetch_pionex(now_ms: int) -> dict[str, Any]:
     symbol_errors = []
     symbol = None
@@ -172,17 +240,18 @@ def fetch_pionex(now_ms: int) -> dict[str, Any]:
     ticker_raw = next((x for x in tickers if x.get("symbol") == PIONEX_SYMBOL), None)
     if tick_payload.get("result") is not True or not ticker_raw:
         raise CollectorError("Pionex ticker missing", "EMPTY_OR_INCOMPLETE_RESPONSE", "FETCH_TICKER")
-    open_price, price = float(ticker_raw["open"]), float(ticker_raw["close"])
+    open_price, price = decimal_field(ticker_raw["open"]), decimal_field(ticker_raw["close"])
     ticker = {
         "price": price, "open_24h": open_price,
         "change_24h_pct": (price / open_price - 1) * 100 if open_price else None,
-        "high_24h": float(ticker_raw["high"]), "low_24h": float(ticker_raw["low"]),
-        "base_volume_24h": float(ticker_raw["volume"]),
-        "quote_volume_24h": float(ticker_raw["amount"]),
-        "trade_count_24h": int(ticker_raw["count"]) if ticker_raw.get("count") is not None else None,
-        "source_time_ms": int(ticker_raw["time"]) if ticker_raw.get("time") else None,
+        "high_24h": decimal_field(ticker_raw["high"]), "low_24h": decimal_field(ticker_raw["low"]),
+        "base_volume_24h": decimal_field(ticker_raw["volume"]),
+        "quote_volume_24h": decimal_field(ticker_raw["amount"]),
+        "trade_count_24h": int_field(ticker_raw["count"]) if ticker_raw.get("count") is not None else None,
+        "source_time_ms": int_field(ticker_raw["time"]) if ticker_raw.get("time") else None,
     }
 
+    validate_ticker(ticker, now_ms)
     frames, metas = {}, {}
     for interval, label, step in (("4H", "4h", 14_400_000), ("1D", "1d", 86_400_000)):
         payload, meta = get_json(f"{PIONEX}/api/v1/market/klines", {"symbol": PIONEX_SYMBOL, "interval": interval, "limit": CANDLE_LIMIT})
@@ -191,7 +260,7 @@ def fetch_pionex(now_ms: int) -> dict[str, Any]:
             raise CollectorError(f"Pionex {interval} klines missing", "EMPTY_OR_INCOMPLETE_RESPONSE", "FETCH_KLINES")
         records = []
         for row in rows:
-            open_time = int(row["time"])
+            open_time = int_field(row["time"])
             records.append({
                 "open_time": open_time, "close_time": open_time + step - 1,
                 "open": row["open"], "high": row["high"], "low": row["low"],
@@ -208,6 +277,7 @@ def fetch_pionex(now_ms: int) -> dict[str, Any]:
     }
 
 
+@schema_guard("BINANCE_RESPONSE")
 def fetch_binance_host(host: str, now_ms: int) -> dict[str, Any]:
     exchange, symbol_meta = get_json(f"{host}/api/v3/exchangeInfo", {"symbol": BINANCE_SYMBOL})
     symbol = next((x for x in exchange.get("symbols", []) if x.get("symbol") == BINANCE_SYMBOL and x.get("status") == "TRADING" and x.get("isSpotTradingAllowed", True)), None)
@@ -215,18 +285,21 @@ def fetch_binance_host(host: str, now_ms: int) -> dict[str, Any]:
         raise CollectorError("Binance BTCUSDT Spot identity failed", "SYMBOL_OR_MARKET_IDENTITY", "VERIFY_SYMBOL")
     raw, tick_meta = get_json(f"{host}/api/v3/ticker/24hr", {"symbol": BINANCE_SYMBOL})
     ticker = {
-        "price": float(raw["lastPrice"]), "open_24h": float(raw["openPrice"]),
-        "change_24h_pct": float(raw["priceChangePercent"]),
-        "high_24h": float(raw["highPrice"]), "low_24h": float(raw["lowPrice"]),
-        "base_volume_24h": float(raw["volume"]), "quote_volume_24h": float(raw["quoteVolume"]),
-        "trade_count_24h": int(raw["count"]), "source_time_ms": int(raw["closeTime"]),
+        "price": decimal_field(raw["lastPrice"]), "open_24h": decimal_field(raw["openPrice"]),
+        "change_24h_pct": decimal_field(raw["priceChangePercent"]),
+        "high_24h": decimal_field(raw["highPrice"]), "low_24h": decimal_field(raw["lowPrice"]),
+        "base_volume_24h": decimal_field(raw["volume"]), "quote_volume_24h": decimal_field(raw["quoteVolume"]),
+        "trade_count_24h": int_field(raw["count"]), "source_time_ms": int_field(raw["closeTime"]),
     }
+    validate_ticker(ticker, now_ms)
     frames, metas = {}, {}
     for interval, label, step in (("4h", "4h", 14_400_000), ("1d", "1d", 86_400_000)):
         rows, meta = get_json(f"{host}/api/v3/klines", {"symbol": BINANCE_SYMBOL, "interval": interval, "limit": CANDLE_LIMIT, "timeZone": "0"})
+        if not isinstance(rows, list) or not rows:
+            raise CollectorError("Binance klines missing or malformed", "SCHEMA_OR_PARSE", "FETCH_KLINES")
         records = [{
-            "open_time": int(x[0]), "open": x[1], "high": x[2], "low": x[3], "close": x[4],
-            "volume": x[5], "close_time": int(x[6]), "quote_volume": x[7],
+            "open_time": int_field(x[0]), "open": x[1], "high": x[2], "low": x[3], "close": x[4],
+            "volume": x[5], "close_time": int_field(x[6]), "quote_volume": x[7],
         } for x in rows]
         frames[label] = validate_candles(pd.DataFrame(records), step, label, now_ms)
         metas[label] = meta
@@ -603,7 +676,7 @@ def main() -> int:
     })
     atomic_json(RUN_LOG, log[-30:])
     RAW.mkdir(parents=True, exist_ok=True)
-    for old in sorted(RAW.glob("run-btc-radar-*.json"), key=lambda p: p.stat().st_mtime, reverse=True)[30:]:
+    for old in sorted(RAW.glob("run-btc-radar-*.json"), key=lambda p: p.name, reverse=True)[30:]:
         old.unlink(missing_ok=True)
 
     print(json.dumps({
