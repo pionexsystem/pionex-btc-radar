@@ -1,25 +1,25 @@
 {
   "baseline": {
     "baseline_path": "data/baselines/pionex_btc_usdt_btcradar_ohlcv_v0_2.json",
-    "baseline_run_id": "run-btc-radar-20261207T073107CET",
+    "baseline_run_id": "run-btc-radar-20261208T073124CET",
     "baseline_updated": true,
     "changes": {
       "1d": {
         "evidence_score_current": -3,
         "evidence_score_previous": -3,
-        "last_complete_candle_end_current": "2026-12-07T23:59:59.999000+00:00",
-        "last_complete_candle_end_previous": "2026-12-06T23:59:59.999000+00:00",
+        "last_complete_candle_end_current": "2026-12-08T23:59:59.999000+00:00",
+        "last_complete_candle_end_previous": "2026-12-07T23:59:59.999000+00:00",
         "new_complete_candle": true,
         "numeric_deltas": {
-          "adx": -0.42000974777547384,
-          "atr14": -73.69113756622664,
-          "atr_pct": -0.33262711408307055,
-          "close": 997.1600000000035,
-          "ema200": -241.9837498991692,
-          "ema50": -717.8039863128797,
-          "ema_spread_pct": -0.6882573289222584,
-          "mdi": -2.294862779378626,
-          "pdi": 2.2021366552082995
+          "adx": -0.35000812314624596,
+          "atr14": -133.43819916863913,
+          "atr_pct": -0.264741426229528,
+          "close": -100.52999999999884,
+          "ema200": -260.0620987252332,
+          "ema50": -693.5971694464388,
+          "ema_spread_pct": -0.6371295258582386,
+          "mdi": -1.5396582394809855,
+          "pdi": -0.42203079167386015
         },
         "obv_direction_current": "DOWN",
         "obv_direction_previous": "DOWN",
@@ -27,28 +27,52 @@
         "obv_relation_previous": "BELOW"
       },
       "4h": {
-        "evidence_score_current": -3,
-        "evidence_score_previous": -2,
-        "last_complete_candle_end_current": "2026-12-08T03:59:59.999000+00:00",
-        "last_complete_candle_end_previous": "2026-12-07T03:59:59.999000+00:00",
+        "evidence_score_current": -1,
+        "evidence_score_previous": -3,
+        "last_complete_candle_end_current": "2026-12-09T03:59:59.999000+00:00",
+        "last_complete_candle_end_previous": "2026-12-08T03:59:59.999000+00:00",
         "new_complete_candle": true,
         "numeric_deltas": {
-          "adx": -17.131265407084154,
-          "atr14": -285.65990464668084,
-          "atr_pct": -0.5941193967384013,
-          "close": -138.9800000000032,
-          "ema200": -872.452857132761,
-          "ema50": -975.1757479320004,
-          "ema_spread_pct": -0.40001636436550925,
-          "mdi": 0.0858908241383709,
-          "pdi": 0.2431722074897511
+          "adx": -1.045772520288594,
+          "atr14": -235.20565668823951,
+          "atr_pct": -0.5259851467912795,
+          "close": 380.34999999999854,
+          "ema200": -814.1624719685788,
+          "ema50": -797.2020628603059,
+          "ema_spread_pct": -0.1975765540718193,
+          "mdi": -1.1875371541079325,
+          "pdi": -2.536363876910018
         },
-        "obv_direction_current": "DOWN",
-        "obv_direction_previous": "UP",
-        "obv_relation_current": "BELOW",
+        "obv_direction_current": "UP",
+        "obv_direction_previous": "DOWN",
+        "obv_relation_current": "ABOVE",
         "obv_relation_previous": "BELOW"
       },
       "classification_current": {
+        "character": "TREND",
+        "confirmation_count": 3,
+        "confirmations": {
+          "dmi_adx": true,
+          "ema": true,
+          "obv": false,
+          "timeframe_alignment": true
+        },
+        "direction": "BEAR",
+        "method_id": "BTCRADAR_OHLCV_V0_2",
+        "method_version": "0.2.0",
+        "raw_direction_score": -4,
+        "raw_direction_score_1d": -3,
+        "raw_direction_score_4h": -1,
+        "signal_strength": "STRONG",
+        "timeframe_alignment": true,
+        "timeframe_bias_1d": "BEAR",
+        "timeframe_bias_4h": "BEAR",
+        "timeframe_direction_1d": "BEAR",
+        "timeframe_direction_4h": "SIDEWAYS",
+        "timeframe_divergence": false,
+        "timeframe_tension": false
+      },
+      "classification_previous": {
         "character": "TREND",
         "confirmation_count": 4,
         "confirmations": {
@@ -72,91 +96,67 @@
         "timeframe_divergence": false,
         "timeframe_tension": false
       },
-      "classification_previous": {
-        "character": "TREND",
-        "confirmation_count": 3,
-        "confirmations": {
-          "dmi_adx": true,
-          "ema": true,
-          "obv": false,
-          "timeframe_alignment": true
-        },
-        "direction": "BEAR",
-        "method_id": "BTCRADAR_OHLCV_V0_2",
-        "method_version": "0.2.0",
-        "raw_direction_score": -5,
-        "raw_direction_score_1d": -3,
-        "raw_direction_score_4h": -2,
-        "signal_strength": "STRONG",
-        "timeframe_alignment": true,
-        "timeframe_bias_1d": "BEAR",
-        "timeframe_bias_4h": "BEAR",
-        "timeframe_direction_1d": "BEAR",
-        "timeframe_direction_4h": "BEAR",
-        "timeframe_divergence": false,
-        "timeframe_tension": false
-      },
-      "ticker_price_delta_pct": -1.1497179766706833
+      "ticker_price_delta_pct": 0.010476209871024267
     },
-    "current_baseline_run_id": "run-btc-radar-20261208T073124CET",
+    "current_baseline_run_id": "run-btc-radar-20261209T073103CET",
     "data_cut_changed": true,
     "status": "COMPARABLE",
     "update_reason": "NEW_COMPLETE_CANDLE"
   },
   "classification": {
     "character": "TREND",
-    "confirmation_count": 4,
+    "confirmation_count": 3,
     "confirmations": {
       "dmi_adx": true,
       "ema": true,
-      "obv": true,
+      "obv": false,
       "timeframe_alignment": true
     },
     "direction": "BEAR",
     "method_id": "BTCRADAR_OHLCV_V0_2",
     "method_version": "0.2.0",
-    "raw_direction_score": -6,
+    "raw_direction_score": -4,
     "raw_direction_score_1d": -3,
-    "raw_direction_score_4h": -3,
+    "raw_direction_score_4h": -1,
     "signal_strength": "STRONG",
     "timeframe_alignment": true,
     "timeframe_bias_1d": "BEAR",
     "timeframe_bias_4h": "BEAR",
     "timeframe_direction_1d": "BEAR",
-    "timeframe_direction_4h": "BEAR",
+    "timeframe_direction_4h": "SIDEWAYS",
     "timeframe_divergence": false,
     "timeframe_tension": false
   },
   "controls": {
     "coinbase": {
       "comparison": "PASS",
-      "difference_from_main_pct": -0.06382300201988045,
-      "obtained_at": "2026-12-08T06:31:24.498290+00:00",
-      "price": 47601.33,
-      "source_time": "2026-12-08T06:31:23.710106959Z",
+      "difference_from_main_pct": -0.08258335166653197,
+      "obtained_at": "2026-12-09T06:31:03.998385+00:00",
+      "price": 47597.38,
+      "source_time": "2026-12-09T06:31:02.761821115Z",
       "status": "A"
     },
     "coingecko": {
       "comparison": "PASS",
-      "difference_from_main_pct": -0.11280295718841815,
-      "obtained_at": "2026-12-08T06:31:24.588780+00:00",
-      "price": 47578.0,
-      "source_time": "2026-12-08T06:30:54+00:00",
+      "difference_from_main_pct": -0.06448806718850619,
+      "obtained_at": "2026-12-09T06:31:04.103067+00:00",
+      "price": 47606.0,
+      "source_time": "2026-12-09T06:29:56+00:00",
       "status": "A"
     }
   },
   "errors": [],
-  "generated_at": "2026-12-08T07:31:24.177982+01:00",
+  "generated_at": "2026-12-09T07:31:03.421857+01:00",
   "indicators": {
     "1d": {
-      "adx": 59.072761032078155,
-      "atr14": 3840.8847883609487,
-      "atr_pct": 8.09824447387547,
+      "adx": 58.72275290893191,
+      "atr14": 3707.4465891923096,
+      "atr_pct": 7.833503047645942,
       "candle_count": 499,
-      "close": 47428.61,
-      "ema200": 72538.95580489715,
-      "ema50": 65014.80774706628,
-      "ema_spread_pct": -10.372561852238448,
+      "close": 47328.08,
+      "ema200": 72278.89370617192,
+      "ema50": 64321.210577619844,
+      "ema_spread_pct": -11.009691378096687,
       "evidence": {
         "dmi_sign": -1,
         "ema_sign": -1,
@@ -164,37 +164,37 @@
         "score": -3,
         "timeframe_direction": "BEAR"
       },
-      "last_complete_candle_end": "2026-12-07T23:59:59.999000+00:00",
-      "maobv30": -1335612.804873833,
-      "mdi": 40.509344640120986,
-      "obv": -1484782.4169939996,
+      "last_complete_candle_end": "2026-12-08T23:59:59.999000+00:00",
+      "maobv30": -1335115.3503269,
+      "mdi": 38.96968640064,
+      "obv": -1504789.824631,
       "obv_direction": "DOWN",
       "obv_relation": "BELOW",
-      "pdi": 11.103886791410636
+      "pdi": 10.681855999736776
     },
     "4h": {
-      "adx": 30.40268098801452,
-      "atr14": 1772.9063553062301,
-      "atr_pct": 3.7672525701355415,
+      "adx": 29.356908467725926,
+      "atr14": 1537.7006986179906,
+      "atr_pct": 3.241267423344262,
       "candle_count": 499,
-      "close": 47060.99,
-      "ema200": 61437.82652819382,
-      "ema50": 51119.3459522293,
-      "ema_spread_pct": -16.794996110790763,
+      "close": 47441.34,
+      "ema200": 60623.66405622524,
+      "ema50": 50322.14388936899,
+      "ema_spread_pct": -16.992572664862582,
       "evidence": {
         "dmi_sign": -1,
         "ema_sign": -1,
-        "obv_sign": -1,
-        "score": -3,
-        "timeframe_direction": "BEAR"
+        "obv_sign": 1,
+        "score": -1,
+        "timeframe_direction": "SIDEWAYS"
       },
-      "last_complete_candle_end": "2026-12-08T03:59:59.999000+00:00",
-      "maobv30": -130985.08975989993,
-      "mdi": 26.955388557836283,
-      "obv": -137565.6579369999,
-      "obv_direction": "DOWN",
-      "obv_relation": "BELOW",
-      "pdi": 15.505808994117453
+      "last_complete_candle_end": "2026-12-09T03:59:59.999000+00:00",
+      "maobv30": -149977.02560439997,
+      "mdi": 25.76785140372835,
+      "obv": -140590.35628199994,
+      "obv_direction": "UP",
+      "obv_relation": "ABOVE",
+      "pdi": 12.969445117207435
     }
   },
   "information_risk": "MEDIUM",
@@ -218,10 +218,10 @@
   },
   "quality_gate": "WARN",
   "raw_pack": {
-    "path": "data/raw/run-btc-radar-20261208T073124CET.json",
-    "sha256": "f20dfde37d45e4a5e6eb4f6d04461d4ce93cba42a2f1634f19a3d36951019cf7"
+    "path": "data/raw/run-btc-radar-20261209T073103CET.json",
+    "sha256": "cdb50da3cef490a6475224abec757b4d4b93aa002c0185a612fae272cd72fd7d"
   },
-  "run_id": "run-btc-radar-20261208T073124CET",
+  "run_id": "run-btc-radar-20261209T073103CET",
   "safety": {
     "execution_allowed": false,
     "human_gate_required": true,
@@ -239,15 +239,15 @@
   },
   "status": "COMPLETE",
   "ticker": {
-    "base_volume_24h": 44950.180037,
-    "change_24h_pct": -1.1970016256371507,
-    "high_24h": 48754.79,
-    "low_24h": 46066.94,
-    "open_24h": 48208.79,
-    "price": 47631.73,
-    "quote_volume_24h": 2137724831.4709682,
-    "source_time_ms": 1796711483291,
-    "trade_count_24h": 670602
+    "base_volume_24h": 27697.159746,
+    "change_24h_pct": 0.020051579802049524,
+    "high_24h": 48167.99,
+    "low_24h": 46195.24,
+    "open_24h": 47627.17,
+    "price": 47636.72,
+    "quote_volume_24h": 1311078272.3399322,
+    "source_time_ms": 1796797862789,
+    "trade_count_24h": 441925
   },
   "timezone": "Europe/Prague"
 }
