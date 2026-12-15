@@ -2,18 +2,6 @@
   {
     "character": "TREND",
     "direction": "BEAR",
-    "generated_at": "2026-11-15T07:31:01.800407+01:00",
-    "information_risk": "MEDIUM",
-    "quality_gate": "WARN",
-    "run_id": "run-btc-radar-20261115T073101CET",
-    "signal_strength": "STRONG",
-    "source": "PIONEX",
-    "status": "COMPLETE",
-    "timeframe_tension": false
-  },
-  {
-    "character": "TREND",
-    "direction": "BEAR",
     "generated_at": "2026-11-16T07:31:11.563827+01:00",
     "information_risk": "MEDIUM",
     "quality_gate": "WARN",
@@ -355,6 +343,18 @@
     "quality_gate": "WARN",
     "run_id": "run-btc-radar-20261214T073112CET",
     "signal_strength": "MEDIUM",
+    "source": "PIONEX",
+    "status": "COMPLETE",
+    "timeframe_tension": false
+  },
+  {
+    "character": "CONSOLIDATION",
+    "direction": "BEAR",
+    "generated_at": "2026-12-15T07:31:19.001924+01:00",
+    "information_risk": "MEDIUM",
+    "quality_gate": "WARN",
+    "run_id": "run-btc-radar-20261215T073119CET",
+    "signal_strength": "STRONG",
     "source": "PIONEX",
     "status": "COMPLETE",
     "timeframe_tension": false
