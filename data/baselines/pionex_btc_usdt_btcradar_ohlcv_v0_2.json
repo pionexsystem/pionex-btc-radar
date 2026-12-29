@@ -1,13 +1,13 @@
 {
   "1d": {
-    "adx": 16.412460802717543,
-    "atr14": 2640.3239686660722,
-    "atr_pct": 5.357559997139074,
+    "adx": 15.05238946708198,
+    "atr14": 2576.4193994756383,
+    "atr_pct": 5.255386096780536,
     "candle_count": 499,
-    "close": 49282.21,
-    "ema200": 67930.15197519661,
-    "ema50": 55249.751880438496,
-    "ema_spread_pct": -18.666821324627858,
+    "close": 49024.36,
+    "ema200": 67742.2002170418,
+    "ema50": 55005.6188655714,
+    "ema_spread_pct": -18.80154661446364,
     "evidence": {
       "dmi_sign": 0,
       "ema_sign": -1,
@@ -15,37 +15,37 @@
       "score": -1,
       "timeframe_direction": "SIDEWAYS"
     },
-    "last_complete_candle_end": "2026-12-27T23:59:59.999000+00:00",
-    "maobv30": -1405037.1428293996,
-    "mdi": 23.037267374576135,
-    "obv": -1442250.722443999,
+    "last_complete_candle_end": "2026-12-28T23:59:59.999000+00:00",
+    "maobv30": -1413354.6250903665,
+    "mdi": 25.329977611219398,
+    "obv": -1470343.1555229994,
     "obv_direction": "UP",
     "obv_relation": "BELOW",
-    "pdi": 22.560006577607297
+    "pdi": 21.468178430088162
   },
   "4h": {
-    "adx": 32.84155596282354,
-    "atr14": 834.2510496632565,
-    "atr_pct": 1.716677918422367,
+    "adx": 16.210026603117353,
+    "atr14": 774.1660061050314,
+    "atr_pct": 1.5752838588071665,
     "candle_count": 499,
-    "close": 48596.83,
-    "ema200": 51591.34290261233,
-    "ema50": 48233.680445261336,
-    "ema_spread_pct": -6.508189685407428,
+    "close": 49144.54,
+    "ema200": 51406.93041424385,
+    "ema50": 48313.21064626401,
+    "ema_spread_pct": -6.018098616373779,
     "evidence": {
-      "dmi_sign": 1,
+      "dmi_sign": 0,
       "ema_sign": 0,
-      "obv_sign": 0,
+      "obv_sign": 1,
       "score": 1,
       "timeframe_direction": "SIDEWAYS"
     },
-    "last_complete_candle_end": "2026-12-28T03:59:59.999000+00:00",
-    "maobv30": -267722.2988204334,
-    "mdi": 20.84751945962962,
-    "obv": -263619.7008060001,
-    "obv_direction": "DOWN",
+    "last_complete_candle_end": "2026-12-29T03:59:59.999000+00:00",
+    "maobv30": -246947.0127405334,
+    "mdi": 19.134305711025164,
+    "obv": -231949.71472900006,
+    "obv_direction": "UP",
     "obv_relation": "ABOVE",
-    "pdi": 23.044892700250436
+    "pdi": 24.716374302539403
   },
   "classification": {
     "character": "CONSOLIDATION",
@@ -75,7 +75,7 @@
   "market": "SPOT",
   "method_id": "BTCRADAR_OHLCV_V0_2",
   "method_version": "0.2.0",
-  "run_id": "run-btc-radar-20261228T073109CET",
+  "run_id": "run-btc-radar-20261229T073108CET",
   "source": "PIONEX",
-  "ticker_price": 48397.02
+  "ticker_price": 48996.0
 }
